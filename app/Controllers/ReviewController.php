@@ -23,13 +23,14 @@ class ReviewController extends Controller
                 (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = 'approved') AS author_approved,
                 (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = 'rejected') AS author_rejected,
                 rp.content AS reply_content, ru.username AS reply_author, rp.updated_at AS reply_date,
-                f.reasons AS flag_reasons
+                f.reasons AS flag_reasons, ph.filename AS photo
          FROM reviews r
          JOIN users u ON u.id = r.user_id
          JOIN review_targets t ON t.id = r.target_id
          LEFT JOIN review_replies rp ON rp.review_id = r.id
          LEFT JOIN users ru ON ru.id = rp.user_id
-         LEFT JOIN review_flags f ON f.review_id = r.id";
+         LEFT JOIN review_flags f ON f.review_id = r.id
+         LEFT JOIN review_photos ph ON ph.review_id = r.id";
 
     private function targetsWithStats(): array
     {
@@ -170,10 +171,20 @@ class ReviewController extends Controller
             'comment'   => post('comment'),
         ];
 
-        $errors = Validator::collect(
-            Validator::intRange($input['rating'], 1, 5, 'Rating'),
-            Validator::text($input['comment'], 'Comment', 10, 1200)
+        $errors = array_merge(
+            Validator::collect(ReviewRules::checkRating($input['rating'])),
+            ReviewRules::checkComment($input['comment'])
         );
+
+        $photoFile = $_FILES['photo'] ?? null;
+        $newPhoto = ReviewRules::hasUpload($photoFile);
+        if ($newPhoto) {
+            $photoError = ReviewRules::checkPhoto($photoFile);
+            if ($photoError !== null) {
+                $errors[] = $photoError;
+            }
+        }
+        $removePhoto = !$newPhoto && post('remove_photo') === '1';
 
         $reputation = $this->rules->reputation($userId);
 
@@ -183,7 +194,7 @@ class ReviewController extends Controller
             $q->execute(['id' => $id, 'u' => $userId]);
             $existing = $q->fetch();
             if (!$existing) {
-                abort(403, 'You can only edit your own reviews.');
+                abort(403, 'Vous ne pouvez modifier que vos propres avis.');
             }
             $input['target_id'] = (int) $existing['target_id'];
         } else {
@@ -196,19 +207,21 @@ class ReviewController extends Controller
             $q = $this->db->prepare('SELECT id FROM review_targets WHERE id = :id');
             $q->execute(['id' => $input['target_id']]);
             if (!$q->fetch()) {
-                $errors[] = 'Please choose a business, event or place from the list.';
+                $errors[] = 'Choisissez un commerce, un événement ou un lieu dans la liste.';
             } else {
                 $q = $this->db->prepare('SELECT id FROM reviews WHERE user_id = :u AND target_id = :t');
                 $q->execute(['u' => $userId, 't' => $input['target_id']]);
                 if ($q->fetch()) {
-                    $errors[] = 'You already reviewed this place. Edit your existing review instead.';
+                    $errors[] = 'Vous avez déjà donné votre avis sur cette destination : modifiez votre avis existant.';
                 }
             }
         }
 
         if (!$errors) {
             $spam = ReviewRules::spamReasons($input['comment']);
-            $status = (!$spam && $reputation['level'] === 'trusted') ? 'approved' : 'pending';
+            $wasHidden = $existing && $existing['status'] !== 'approved';
+            $status = ($spam || $wasHidden) ? 'pending' : 'approved';
+            $storedPhoto = $newPhoto ? ReviewRules::storePhoto($photoFile) : null;
 
             if ($existing) {
                 $q = $this->db->prepare('UPDATE reviews SET rating = :r, comment = :c, status = :s, moderated_by = NULL WHERE id = :id AND user_id = :u');
@@ -223,16 +236,25 @@ class ReviewController extends Controller
                 $reviewId = (int) $this->db->lastInsertId();
             }
 
+            if ($storedPhoto !== null || $removePhoto) {
+                $q = $this->db->prepare('SELECT filename FROM review_photos WHERE review_id = :id');
+                $q->execute(['id' => $reviewId]);
+                $oldPhoto = $q->fetchColumn();
+                $this->db->prepare('DELETE FROM review_photos WHERE review_id = :id')->execute(['id' => $reviewId]);
+                ReviewRules::deletePhotoFile($oldPhoto === false ? null : (string) $oldPhoto);
+            }
+            if ($storedPhoto !== null) {
+                $this->db->prepare('INSERT INTO review_photos (review_id, filename) VALUES (:id, :f)')
+                    ->execute(['id' => $reviewId, 'f' => $storedPhoto]);
+            }
+
             if ($spam) {
                 $this->db->prepare('INSERT INTO review_flags (review_id, reasons) VALUES (:id, :reasons)')
                     ->execute(['id' => $reviewId, 'reasons' => implode(', ', $spam)]);
                 Audit::log('review_autoflag', 'review', $reviewId, 'Filtre automatique : ' . implode(', ', $spam));
                 flash('error', 'Votre avis contient des éléments suspects (' . implode(', ', $spam) . ') : il sera vérifié par la modération.');
-            } elseif ($status === 'approved') {
-                Audit::log('review_autoapprove', 'review', $reviewId, 'Publication directe, score de confiance ' . $reputation['score']);
-                flash('success', 'Avis publié directement grâce à votre statut de contributeur fiable !');
             } else {
-                flash('success', 'Avis enregistré ! Il sera visible après validation par la modération.');
+                flash('success', $wasHidden ? 'Avis modifié : comme il avait été refusé ou masqué, il sera vérifié par la modération avant de réapparaître.' : ($existing ? 'Avis modifié et republié !' : 'Merci ! Votre avis est publié.'));
             }
             redirectTo('reviews');
         }
@@ -263,11 +285,17 @@ class ReviewController extends Controller
     public function remove(): void
     {
         verifyCsrf();
+        $id = positiveInt($_POST['id'] ?? null);
+        $userId = (int) $_SESSION['user_id'];
+        $q = $this->db->prepare('SELECT ph.filename FROM reviews r LEFT JOIN review_photos ph ON ph.review_id = r.id WHERE r.id = :id AND r.user_id = :u');
+        $q->execute(['id' => $id, 'u' => $userId]);
+        $photo = $q->fetchColumn();
         $q = $this->db->prepare('DELETE FROM reviews WHERE id = :id AND user_id = :u');
-        $q->execute(['id' => positiveInt($_POST['id'] ?? null), 'u' => (int) $_SESSION['user_id']]);
+        $q->execute(['id' => $id, 'u' => $userId]);
         if ($q->rowCount() === 0) {
-            abort(403, 'You can only delete your own reviews.');
+            abort(403, 'Vous ne pouvez supprimer que vos propres avis.');
         }
+        ReviewRules::deletePhotoFile($photo ? (string) $photo : null);
         flash('success', 'Avis supprimé.');
         redirectTo('reviews');
     }
@@ -287,7 +315,7 @@ class ReviewController extends Controller
         $q->execute(['id' => $id]);
         $review = $q->fetch();
         if (!$review) {
-            $this->notFound('Review');
+            abort(404, 'Avis introuvable ou non publié.');
         }
         return $review;
     }
@@ -299,7 +327,7 @@ class ReviewController extends Controller
         $id = positiveInt($_POST['id'] ?? null);
         $value = ['up' => 1, 'down' => -1][post('value')] ?? 0;
         if ($value === 0) {
-            abort(400, 'Invalid vote.');
+            abort(400, 'Vote invalide.');
         }
         $review = $this->approvedReview($id);
         $back = $this->backParams();
