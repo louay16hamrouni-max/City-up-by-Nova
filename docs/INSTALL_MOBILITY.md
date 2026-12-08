@@ -1,0 +1,2 @@
+# CityUp – intégration Mobility
+Le module utilise la base CityUp et le routeur existants. Démarrer Apache et MySQL puis ouvrir index.php?page=mobility. L’Installer charge automatiquement les SQL dans database/modules (04 puis 05). Ne pas réimporter une base destructive si des données existent. Back Office: index.php?page=mobility-admin (admin). Les réservations Mobility restent indépendantes du paiement simulé Finance. Le CSS du module a été recréé car absent du ZIP.

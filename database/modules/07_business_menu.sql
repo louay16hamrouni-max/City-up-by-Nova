@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS business_menu_products (
+ id INT AUTO_INCREMENT PRIMARY KEY, business_id INT NOT NULL, name VARCHAR(100) NOT NULL, price INT NOT NULL, available TINYINT NOT NULL DEFAULT 1, mime VARCHAR(32) NULL, photo MEDIUMBLOB NULL,
+ UNIQUE(business_id,name), FOREIGN KEY(business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS business_food_orders (
+ id INT AUTO_INCREMENT PRIMARY KEY, business_id INT NOT NULL, user_id INT NOT NULL, booking_id INT NULL, total INT NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(business_id) REFERENCES businesses(id) ON DELETE CASCADE, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE, FOREIGN KEY(booking_id) REFERENCES business_bookings(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS business_food_items (
+ id INT AUTO_INCREMENT PRIMARY KEY, order_id INT NOT NULL, name VARCHAR(100) NOT NULL, price INT NOT NULL, quantity INT NOT NULL,
+ FOREIGN KEY(order_id) REFERENCES business_food_orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS business_menu_initialized (
+ business_id INT PRIMARY KEY, FOREIGN KEY(business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

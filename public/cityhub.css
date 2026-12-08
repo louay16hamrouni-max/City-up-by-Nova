@@ -1,0 +1,158 @@
+.hub-shell{max-width:1200px;margin:32px auto;padding:0 22px 40px}.hub-hero{background:linear-gradient(120deg,#e4f6fc,#dcecff);border-radius:22px;padding:32px;margin-bottom:20px;color:#12345c}.hub-hero span,.hub-card small{font-size:12px;font-weight:800;letter-spacing:.08em;color:#247da5}.hub-hero h1{font-size:clamp(27px,4vw,43px);margin:10px 0}.hub-hero p{margin:0}.hub-tabs,.hub-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.hub-tabs{margin-bottom:22px}.hub-tabs a{padding:11px 15px;border:1px solid #dbe6ee;border-radius:12px;font-weight:600}.hub-tabs a.on{background:#087ba4;color:white;border-color:#087ba4}.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.hub-card{background:#fff;border:1px solid #dce6ed;box-shadow:0 4px 18px #15344a0a;border-radius:16px;padding:22px;margin-bottom:16px;min-width:0;overflow-wrap:anywhere}.hub-card h2{font-size:22px;margin:10px 0}.hub-card p{line-height:1.6}.hub-card iframe{width:100%;height:220px;border:0;border-radius:10px}.hub-card .hub-link,.hub-card p a{color:#087ba4;font-weight:600}.hub-form{display:flex;align-items:end;flex-wrap:wrap;gap:14px}.hub-form label{flex:1;min-width:180px;display:grid;gap:8px;font-weight:600}.hub-form input{width:100%;padding:12px;border:1px solid #c8d8e4;border-radius:9px}.hub-actions form{margin:0}.hub-actions .btn{display:inline-block;padding:10px 14px;font-size:14px}.hub-event{padding:14px;border:1px solid #e0e9ef;border-radius:10px;margin:8px 0}.hub-event time{font-weight:700;color:#087ba4}.hub-bar{display:grid;grid-template-columns:minmax(110px,1fr) 2fr 50px;gap:12px;align-items:center;margin:12px 0}.hub-card progress{width:100%;accent-color:#087ba4}.hub-theme{border:1px solid #dbe6ee;border-radius:10px;background:transparent;color:inherit;padding:9px 12px;cursor:pointer}.hub-shortcut{display:inline-block;margin:10px 0;color:#087ba4;font-weight:700}html.city-dark{color-scheme:dark}html.city-dark body{background:#111b29!important;color:#e4edf6!important}html.city-dark :is(.site-header,.top-nav,.sidebar,.admin-header,.admin-main,.hub-card,.cu-user-card,.cu-module-card,.panel,.place-card,.fx-panel,.mob-card,.mob-panel,.mob-ticket,.auth-card,.review-card,.review-panel,.stat-card,.table-panel,.footer-note){background:#1b293b!important;color:#e4edf6!important;border-color:#34465b!important}html.city-dark :is(h1,h2,h3,h4,p,label,strong,small,.top-nav a,.nav-user,.side-nav a,.place-detail h3,.place-detail p){color:inherit}html.city-dark :is(.hub-hero,.hero,.cu-user-head,.cu-module-hero,.fx-hero,.mob-hero){background:#243e53!important;color:#eff8ff!important}html.city-dark :is(input,select,textarea){background:#111b29!important;color:#e4edf6!important;border-color:#52647a!important}html.city-dark :is(.hub-tabs a,.btn-outline,.hub-event){border-color:#52647a!important;color:#e4edf6}html.city-dark a.hub-link{color:#7cd7ff}
+
+/* Home dark theme: consistent surfaces and readable contrast. */
+html.city-dark .hero{background:linear-gradient(115deg,#142337,#203b50)!important}
+html.city-dark .hero-search{background:#1b293b;border:1px solid #52647a;box-shadow:0 5px 18px #0003;color:#edf5ff}
+html.city-dark .hero-search input{background:transparent!important;color:#edf5ff!important;border:0!important;outline:none}
+html.city-dark .hero-search input::placeholder{color:#b4c3d4;opacity:1}
+html.city-dark .hero-search>i{color:#a8bdd2}
+html.city-dark .quick-categories>a{background:#24394d;border-color:#456079;color:#edf5ff;box-shadow:0 6px 14px #0002}
+html.city-dark .quick-categories>a:hover{background:#304b62}
+html.city-dark .location-pill{background:#1b293b;color:#edf5ff;border:1px solid #52647a}
+html.city-dark .filter{background:#1b293b;color:#e4edf6;border-color:#42566e}
+html.city-dark .filter.active{background:linear-gradient(100deg,#0868db,#1679dd);color:#fff;border-color:transparent}
+html.city-dark .view-all,html.city-dark .place-detail a{color:#86c7ff;font-weight:600}
+html.city-dark .place-detail p{color:#c0cfdf}
+html.city-dark .place-card>div:first-child{background:#233e55!important;color:#80c9ff!important}
+html.city-dark .map-box{border-color:#34465b;box-shadow:none}
+html.city-dark .map-zoom{background:#1b293b;border:1px solid #52647a}
+html.city-dark .map-zoom button{background:#1b293b;color:#edf5ff}
+html.city-dark .map-link{background:#1b293b;color:#edf5ff;border:1px solid #52647a}
+html.city-dark .map-link i{color:#86c7ff}
+html.city-dark .cu-home-modules{background:#1b293b!important;border:1px solid #34465b;color:#edf5ff!important}
+html.city-dark .cu-home-modules h2{color:#edf5ff!important}
+html.city-dark .cu-home-modules p{color:#bdcddd!important}
+html.city-dark .cu-home-modules .cu-eyebrow,html.city-dark .cu-home-modules a{color:#86d5ff!important}
+html.city-dark .footer-note a{color:#86c7ff}
+html.city-dark .empty-message{color:#bdcddd}
+html.city-dark .header-actions .btn-outline{background:#25384e;color:#edf5ff;border-color:#52647a}
+html.city-dark .top-nav .nav-premium{color:#c5a6ff!important}
+
+/* Back Office dark mode contrast */
+html.city-dark .role-chip.role-admin{background:#4b2334!important;color:#ffb8c8!important;border:1px solid #97536a}
+html.city-dark .role-chip.role-user{background:#203e61!important;color:#b9ddff!important}
+html.city-dark .role-chip.role-moderator{background:#43345e!important;color:#e2caff!important}
+html.city-dark .admin-header-right .role-chip{font-weight:800;opacity:1}
+html.city-dark .date-select{background:#25384e!important;color:#edf5ff!important;border-color:#52647a!important}
+html.city-dark .side-nav a>i:first-child,html.city-dark .hamburger{color:#a9bfd6!important}
+html.city-dark .side-nav a.selected>i:first-child{color:#fff!important}
+html.city-dark .admin-header-right .review-link,html.city-dark .admin-header-right form button,html.city-dark .admin-main .review-link{color:#86c7ff!important}
+
+/* Admin dark mode: fix white controls, invisible text, and black inner search bars */
+html.city-dark .filter-search,
+html.city-dark .cu-search,
+html.city-dark .admin-form input,
+html.city-dark .admin-form select,
+html.city-dark .filter-bar select,
+html.city-dark .filter-bar input,
+html.city-dark .report-box select,
+html.city-dark .review-admin-add input,
+html.city-dark .review-admin-add select{
+  background:#1b293b!important;
+  color:#edf5ff!important;
+  border-color:#52647a!important;
+}
+
+html.city-dark .filter-search input,
+html.city-dark .cu-search input{
+  background:transparent!important;
+  color:#edf5ff!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+
+html.city-dark .filter-search input::placeholder,
+html.city-dark .cu-search input::placeholder,
+html.city-dark .admin-form input::placeholder,
+html.city-dark .review-admin-add input::placeholder{
+  color:#b7c7d8!important;
+  opacity:1;
+}
+
+html.city-dark .filter-search i,
+html.city-dark .cu-search i{
+  color:#9fbbd4!important;
+}
+
+html.city-dark .review-table th,
+html.city-dark .table-panel thead,
+html.city-dark .table-panel thead th{
+  background:#24384d!important;
+  color:#dce9f7!important;
+  border-color:#34465b!important;
+}
+
+html.city-dark .review-table td,
+html.city-dark .table-panel td,
+html.city-dark .table-panel th,
+html.city-dark .detail-list dt,
+html.city-dark .detail-list dd,
+html.city-dark .live-grid small,
+html.city-dark .live-tables h3,
+html.city-dark .review-admin-panel > p,
+html.city-dark .demo-box small{
+  color:#d7e4f1!important;
+}
+
+html.city-dark .review-action,
+html.city-dark .pager a,
+html.city-dark .review-primary,
+html.city-dark .btn-outline,
+html.city-dark .date-select,
+html.city-dark .role-help,
+html.city-dark .demo-box,
+html.city-dark .top-rated,
+html.city-dark .review-empty,
+html.city-dark .review-admin-warning{
+  background:#24384d!important;
+  color:#edf5ff!important;
+  border-color:#52647a!important;
+}
+
+html.city-dark .review-action.danger{
+  background:#4b2334!important;
+  color:#ffd5de!important;
+  border-color:#97536a!important;
+}
+
+html.city-dark .review-primary,
+html.city-dark button.review-primary,
+html.city-dark .btn-primary{
+  color:#fff!important;
+}
+
+html.city-dark .filter-bar select option,
+html.city-dark .admin-form select option,
+html.city-dark .report-box select option,
+html.city-dark .review-admin-add select option{
+  background:#1b293b;
+  color:#edf5ff;
+}
+
+html.city-dark .cu-module-card p,
+html.city-dark .cu-home-modules p,
+html.city-dark .cu-next p,
+html.city-dark .cu-no-results,
+html.city-dark .cu-category{
+  color:#c6d5e4!important;
+}
+
+html.city-dark .cu-feature,
+html.city-dark .cu-tags span,
+html.city-dark .cu-icon{
+  background:#24384d!important;
+  color:#edf5ff!important;
+  border-color:#52647a!important;
+}
+
+html.city-dark .cu-open,
+html.city-dark .cu-action,
+html.city-dark .cu-back,
+html.city-dark .stat-pills a,
+html.city-dark .pager a,
+html.city-dark .review-link,
+html.city-dark .view-all,
+html.city-dark .cu-home-modules a,
+html.city-dark .cu-next a{
+  color:#86c7ff!important;
+}

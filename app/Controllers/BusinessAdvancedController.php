@@ -1,0 +1,13 @@
+<?php
+final class BusinessAdvancedController extends Controller {
+ public function account(): void { $m=new BusinessAdvanced();$u=(int)$_SESSION['user_id'];if(isPost()){verifyCsrf();try{$m->action($u,(int)($_POST['booking']??0),post('action'));flash('success','Booking updated.');}catch(DomainException $e){flash('error',$e->getMessage());}redirectTo('business-bookings');}$m->refresh();$this->render('business_bookings',['bookings'=>$m->bookings($u),'notifications'=>$m->notifications($u),'title'=>'CityUp | Reservations','currentPage'=>'businesses']); }
+ public function availability(): void {
+  header('Content-Type: application/json; charset=utf-8');
+  try {echo json_encode((new BusinessAdvanced())->availability((int)($_GET['id']??0),(int)$_SESSION['user_id'],(string)($_GET['date']??'')),JSON_THROW_ON_ERROR);}
+  catch(DomainException $e){bookingApiError(422,$e->getMessage());}
+  catch(Throwable $e){error_log('[CityUp] Availability: '.$e->getMessage());bookingApiError(503,'Unable to load availability. Please check the server and try again.');}
+ }
+ public function reserve(): void {verifyCsrf();$id=(int)($_POST['business_id']??0);try{$adults=filter_var($_POST['adults']??null,FILTER_VALIDATE_INT);$children=filter_var($_POST['children']??null,FILTER_VALIDATE_INT);if($adults===false||$children===false)throw new DomainException('Invalid ticket quantities.');$s=(new BusinessAdvanced())->book((int)$_SESSION['user_id'],$id,post('slot'),$adults,$children,post('allow_waiting')==='1',post('seating'),post('special_requests'));flash('success','Reservation: '.$s);redirectTo('business-bookings');}catch(DomainException $e){flash('error',$e->getMessage());redirectTo('business-detail',['id'=>$id]);}}
+ public function admin(): void {$m=new BusinessAdvanced();$id=(int)($_GET['id']??0);$business=(new Business())->one($id);if(!$business)$this->notFound('Business');if(isPost()){verifyCsrf();try{$m->save($id,$_POST);flash('success','Business settings saved.');}catch(DomainException $e){flash('error',$e->getMessage());}redirectTo('business-settings',['id'=>$id]);}$this->render('business_settings',['business'=>$business,'settings'=>$m->settings($id),'title'=>'Business settings','currentPage'=>'business-admin'],true);}
+ public function ticket(): void {foreach((new BusinessAdvanced())->bookings((int)$_SESSION['user_id']) as $r){if((int)$r['id']===(int)($_GET['id']??0)&&$r['status']==='confirmed'){header('Content-Type: application/pdf');header('Content-Disposition: attachment; filename="CityUp-'.$r['id'].'.pdf"');echo BusinessTicket::pdf($r);return;}}$this->notFound('Confirmed reservation');}
+}

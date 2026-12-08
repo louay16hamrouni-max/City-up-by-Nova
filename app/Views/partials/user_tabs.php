@@ -1,0 +1,2 @@
+<?php $tab = $tab ?? ''; ?>
+<nav class="cu-user-tabs" aria-label="User module navigation"><a class="<?= $tab==='account'?'on':'' ?>" href="index.php?page=account">My account</a><a class="<?= $tab==='profile'?'on':'' ?>" href="index.php?page=profile">Edit profile</a><a class="<?= $tab==='preferences'?'on':'' ?>" href="index.php?page=preferences">Preferences</a><a class="<?= $tab==='favorites'?'on':'' ?>" href="index.php?page=favorites">Favorites</a><a class="<?= $tab==='suggestions'?'on':'' ?>" href="index.php?page=suggestions">Suggestions</a></nav>

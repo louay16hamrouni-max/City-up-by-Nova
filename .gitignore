@@ -1,0 +1,5 @@
+config/gmail.local.php
+storage/reviews.json
+storage/.reviews.lock
+.vscode/
+.DS_Store

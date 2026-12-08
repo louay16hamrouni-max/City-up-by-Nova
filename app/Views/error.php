@@ -1,0 +1,3 @@
+<?php  ?>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title><?= h($code.' | '.$title) ?> - CityUp</title><link rel="stylesheet" href="public/style.css"><link rel="stylesheet" href="public/forms.css"></head>
+<body class="error-body"><main class="error-card"><div class="error-code"><?= (int) $code ?></div><h1><?= h($title) ?></h1><p><?= h($message) ?></p><p class="error-actions"><a class="btn btn-primary" href="<?= h($back) ?>">Go back</a> <a class="btn btn-outline" href="index.php?page=home">CityUp home</a></p></main></body></html>
