@@ -35,10 +35,10 @@ final class BusinessTicket {
   $text(320,416,10,'DISCOUNT',true,'0.34 0.42 0.51');
   $text(320,392,17,$r['discount'].'%',true);
   $content.="0.68 0.75 0.81 RG [4 4] 0 d 72 365 m 523 365 l S [] 0 d\n";
-  $text(72,323,19,'Your ticket',true);
-  $text(72,298,11,'Keep this ticket for your visit.');
-  $text(72,280,11,'Present your booking reference');
-  $text(72,263,11,'or QR code on arrival.');
+  if(($r['total_millimes']??null)!==null){$subtotal=15000*(int)$r['adult_count']+10000*(int)$r['child_count'];$saving=$subtotal-(int)$r['total_millimes'];$money=fn(int $m)=>number_format($m/1000,3,'.','').' DT';$text(72,345,11,$r['adult_count'].' adult(s) x 15 DT / '.$r['child_count'].' child(ren) x 10 DT');$text(72,327,10,'Subtotal: '.$money($subtotal).' | Savings: '.$money($saving));$text(72,308,15,'Total: '.$money((int)$r['total_millimes']),true);}else{$text(72,343,14,'Legacy booking',true);$text(72,322,11,'Price not recorded for this booking.');}
+  $text(72,281,11,'Keep this ticket for your visit.');
+  $text(72,263,11,'Present your booking reference');
+  $text(72,245,11,'or QR code on arrival.');
   $text(72,218,12,$ref,true);
   $rect(351,178,168,168,'1 1 1');
   $content.="0.08 0.12 0.18 rg\n";
