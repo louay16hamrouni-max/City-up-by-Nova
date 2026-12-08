@@ -80,3 +80,8 @@ html,body{max-width:100%;overflow-x:clip}
 .header-actions{flex-shrink:0;gap:8px}.header-actions .icon-button{margin-right:0}
 @media(max-width:1060px){.top-nav{display:none;position:absolute;top:100%;left:0;right:0;height:auto;background:white;padding:12px 20px;box-shadow:var(--shadow);flex-direction:column;align-items:flex-start;gap:0}.top-nav.show{display:flex}.top-nav a{padding:12px;font-size:15px}.mobile-menu{display:block}}
 @media(max-width:760px){.top-nav{top:100%}}
+
+/* Business detail spacing */
+.business-detail-card > a.btn{display:inline-flex;align-items:center;margin-top:10px;}
+.business-detail-card .business-back-row{margin:22px 0 0;padding-top:12px;border-top:1px solid #e2e8f0;}
+.business-back-link{display:inline-flex;align-items:center;gap:8px;color:#0868d8;font-weight:600;}

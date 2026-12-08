@@ -144,3 +144,27 @@ function pageUrl(array $override): string
     }
     return 'index.php?' . http_build_query($params);
 }
+
+function money(float $amount, bool $withCurrency = true): string
+{
+    $text = number_format($amount, 3, '.', ' ');
+    return $withCurrency ? $text . ' ' . (string) config('finance.currency', 'TND') : $text;
+}
+
+function packBadge(): ?array
+{
+    static $badge = false;
+    if ($badge !== false) {
+        return $badge;
+    }
+    $badge = null;
+    if (AuthController::isAuthenticated()) {
+        try {
+            $pack = (new SubscriptionService())->activePack((int) $_SESSION['user_id']);
+            $badge = ['name' => $pack->getName(), 'icon' => $pack->getIcon(), 'accent' => $pack->getAccent(), 'free' => $pack->isFree()];
+        } catch (PDOException $e) {
+            $badge = null;
+        }
+    }
+    return $badge;
+}

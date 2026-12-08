@@ -5,7 +5,7 @@ class HomeController extends Controller
 {
     public function index(): void
     {
-        $this->render('home', ['title' => 'CityUp | Explore Your City', 'currentPage' => 'home']);
+        $this->render('home', ['title' => 'CityUp | Explore Your City', 'currentPage' => 'home', 'businessItems' => (new Business())->all(true)]);
     }
 
     public function dashboard(): void
@@ -42,7 +42,8 @@ class HomeController extends Controller
         $q->execute(['id' => $me['id']]);
         $defaultPassword = Installer::usesDefaultPassword((string) $me['email'], (string) $q->fetchColumn());
 
-        $this->render('dashboard', compact('stats', 'recentUsers', 'recentActivity', 'defaultPassword') + [
+        $businessItems = (new Business())->all();
+        $this->render('dashboard', compact('businessItems', 'stats', 'recentUsers', 'recentActivity', 'defaultPassword') + [
             'title' => 'CityUp | Dashboard', 'currentPage' => 'dashboard',
         ], true);
     }

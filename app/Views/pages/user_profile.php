@@ -1,5 +1,8 @@
 <section class="cu-user-shell"><div class="cu-user-head"><span>USER &amp; PERSONALIZATION</span><h1>Edit profile</h1><p>Update your City Up account, password or delete your account.</p></div>
 <?php $tab = 'profile'; require __DIR__.'/../partials/user_tabs.php'; ?>
+<div class="cu-user-card"><h2>Profile photo</h2><div class="cu-photo-preview"><?= ProfilePhoto::markup() ?></div>
+<form method="post" enctype="multipart/form-data" class="cu-user-form"><?= csrfField() ?><input type="hidden" name="form" value="photo"><label>Choose your photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><p>JPG, PNG or WebP — maximum 2 MB.</p><button class="btn btn-primary" type="submit">Save photo</button></form>
+<?php if (ProfilePhoto::exists((int) $u['id'])): ?><form method="post" class="cu-photo-remove"><?= csrfField() ?><input type="hidden" name="form" value="photo-remove"><button class="btn btn-outline" type="submit">Remove photo</button></form><?php endif; ?></div>
 <div class="cu-user-card"><h2>Identity</h2>
 <?php foreach ($errors as $error): ?><p class="auth-error"><?= h($error) ?></p><?php endforeach; ?>
 <form method="post" class="cu-user-form" data-validate novalidate><?= csrfField() ?><input type="hidden" name="form" value="identity">

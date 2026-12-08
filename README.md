@@ -103,3 +103,10 @@ Chaque membre de l'équipe peut ajouter ses propres tables dans `database/module
 
 ## 8. Remarque
 Les éléments liés à Git / GitHub / Project Board ne sont pas inclus dans cette version.
+
+
+## Business module
+The installer creates tables from database/modules/01_business.sql and 02_business_registrations.sql automatically. Start Apache and MySQL. Admin: index.php?page=business-admin. Create a category, then a business with approved status. Public: index.php?page=businesses. Existing local Gmail configuration is not included; restore your local configuration from your original copy if needed. Cinema is not included in this integration.
+
+## Business avancé
+Voir [installation et scénarios de test](docs/BUSINESS_ADVANCED.md).

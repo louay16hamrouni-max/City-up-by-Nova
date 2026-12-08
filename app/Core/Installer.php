@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 final class Installer
 {
-    private const SCHEMA_VERSION = '2026.12.2';
+    private const SCHEMA_VERSION = '2026.12.7-cityhub-v1';
 
     public static function ensure(): void
     {
@@ -24,7 +24,15 @@ final class Installer
 
         self::createTables($pdo);
         self::upgradeUsersTable($pdo);
+        foreach (['review_targets' => ['created_at' => 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'], 'reviews' => ['created_at' => 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP', 'updated_at' => 'TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP']] as $table => $columns) {
+            foreach ($columns as $column => $definition) {
+                $check = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
+                $check->execute([$table, $column]);
+                if (!(int) $check->fetchColumn()) $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+            }
+        }
         self::seedAccounts($pdo);
+        (new PackService())->seedDefaults();
 
         $_SESSION['_schema_ok'] = self::SCHEMA_VERSION;
     }
@@ -78,7 +86,16 @@ final class Installer
         $modules = glob(__DIR__ . '/../../database/modules/*.sql') ?: [];
         sort($modules);
         foreach ($modules as $file) {
+            $mobilitySeed = null;
+            if (basename($file) === '04_mobility.sql') $mobilitySeed = 'transports';
+            if (basename($file) === '05_mobility_features.sql') $mobilitySeed = 'mobility_alerts';
+            $alreadyInstalled = false;
+            if ($mobilitySeed !== null) {
+                $q->execute(['t' => $mobilitySeed]);
+                $alreadyInstalled = (int) $q->fetchColumn() > 0;
+            }
             foreach (self::statements($file) as $statement) {
+                if ($alreadyInstalled && preg_match('/^INSERT\b/i', $statement)) continue;
                 $pdo->exec($statement);
             }
         }

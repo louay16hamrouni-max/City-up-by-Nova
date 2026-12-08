@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+date_default_timezone_set('Africa/Tunis');
+
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.cookie_httponly', '1');
@@ -29,6 +31,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header(
     "Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+    . (in_array($_GET['page'] ?? '', ['business-detail','cityhub'], true) ? "frame-src https://www.openstreetmap.org; " : "")
     . "img-src 'self' data:; font-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
 );
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -63,6 +66,9 @@ try {
 $router = new Router();
 $page = query('page', 'home');
 try {
+    if (AuthController::isAuthenticated()) {
+        (new SubscriptionService())->refresh((int) $_SESSION['user_id']);
+    }
     $router->dispatch($page);
 } catch (PDOException $e) {
     error_log('[CityUp] Database error on page "' . $page . '": ' . $e->getMessage());

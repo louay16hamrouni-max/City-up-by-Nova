@@ -30,6 +30,22 @@
       if (input.min !== '' && n < Number(input.min)) return name + ' must be at least ' + input.min + '.';
       if (input.max !== '' && n > Number(input.max)) return name + ' must be at most ' + input.max + '.';
     }
+    if (input.hasAttribute('data-luhn')) {
+      const digits = v.replace(/[\s-]/g, '');
+      if (!/^\d{13,19}$/.test(digits)) return 'Card number must have 13 to 19 digits.';
+      let sum = 0, alt = false;
+      for (let i = digits.length - 1; i >= 0; i--) { let d = Number(digits[i]); if (alt) { d *= 2; if (d > 9) d -= 9; } sum += d; alt = !alt; }
+      if (sum % 10 !== 0) return 'This card number is not valid. Please check the digits.';
+    }
+    if (input.hasAttribute('data-expiry')) {
+      const m = /^(0[1-9]|1[0-2])\s*\/\s*(\d{2})$/.exec(v);
+      if (!m) return 'Expiry date must be in MM/YY format.';
+      const now = new Date(), y = 2000 + Number(m[2]), mo = Number(m[1]);
+      if (y < now.getFullYear() || (y === now.getFullYear() && mo < now.getMonth() + 1)) return 'This card has expired.';
+    }
+    if (input.hasAttribute('data-holder') && !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'\-]{1,79}$/.test(v)) {
+      return 'Cardholder name may only contain letters, spaces, apostrophes, dots and dashes.';
+    }
     const pattern = input.getAttribute('pattern');
     if (pattern) {
       let ok = true;

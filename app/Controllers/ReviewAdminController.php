@@ -20,7 +20,7 @@ class ReviewAdminController extends Controller
     public function index(): void
     {
         $status = query('status');
-        if (!in_array($status, [...ReviewModel::STATUSES, 'reported', 'flagged'], true)) {
+        if (!in_array($status, [...ReviewModel::STATUSES, 'reported'], true)) {
             $status = '';
         }
         $filterTarget = positiveInt($_GET['t'] ?? null);
@@ -30,8 +30,6 @@ class ReviewAdminController extends Controller
         $params = [];
         if ($status === 'reported') {
             $where[] = 'EXISTS (SELECT 1 FROM review_reports rr WHERE rr.review_id = r.id)';
-        } elseif ($status === 'flagged') {
-            $where[] = 'f.review_id IS NOT NULL';
         } elseif ($status !== '') {
             $where[] = 'r.status = :status';
             $params['status'] = $status;
@@ -45,8 +43,7 @@ class ReviewAdminController extends Controller
             $params['s1'] = $params['s2'] = $params['s3'] = '%' . $search . '%';
         }
         $clause = $where ? ' WHERE ' . implode(' AND ', $where) : '';
-        $from = ' FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id'
-            . ' LEFT JOIN review_flags f ON f.review_id = r.id LEFT JOIN review_replies rp ON rp.review_id = r.id LEFT JOIN users ru ON ru.id = rp.user_id';
+        $from = ' FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id';
 
         $q = $this->db->prepare('SELECT COUNT(*)' . $from . $clause);
         $q->execute($params);
@@ -54,13 +51,8 @@ class ReviewAdminController extends Controller
 
         $q = $this->db->prepare(
             'SELECT r.*, u.username AS author_name, t.name AS target_name, t.type AS target_type,
-                    (SELECT COUNT(*) FROM review_reports rr WHERE rr.review_id = r.id) AS report_count,
-                    (SELECT COUNT(*) FROM review_votes v WHERE v.review_id = r.id AND v.value = 1) AS votes_up,
-                    (SELECT COUNT(*) FROM review_votes v WHERE v.review_id = r.id AND v.value = -1) AS votes_down,
-                    (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = \'approved\') AS author_approved,
-                    (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = \'rejected\') AS author_rejected,
-                    f.reasons AS flag_reasons, rp.content AS reply_content, ru.username AS reply_author, rp.updated_at AS reply_date'
-            . $from . $clause . ' ORDER BY (r.status = \'pending\') DESC, (f.review_id IS NOT NULL) DESC, report_count DESC, r.created_at DESC LIMIT :limit OFFSET :offset'
+                    (SELECT COUNT(*) FROM review_reports rr WHERE rr.review_id = r.id) AS report_count'
+            . $from . $clause . ' ORDER BY (r.status = \'pending\') DESC, report_count DESC, r.created_at DESC LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $k => $v) {
             $q->bindValue(':' . $k, $v, is_int($v) ? PDO::PARAM_INT : PDO::PARAM_STR);
@@ -76,11 +68,6 @@ class ReviewAdminController extends Controller
         }
         $counts['total'] = array_sum($counts);
         $counts['reported'] = (int) $this->db->query('SELECT COUNT(DISTINCT review_id) FROM review_reports')->fetchColumn();
-        $counts['flagged'] = (int) $this->db->query('SELECT COUNT(*) FROM review_flags')->fetchColumn();
-
-        $rules = new ReviewRules($this->db);
-        $distribution = $rules->distribution();
-        $contributors = $rules->topContributors();
 
         $rows = $this->db->query(
             "SELECT t.id, t.name, t.type, t.created_at, COUNT(r.id) AS review_count, COALESCE(AVG(r.rating), 0) AS average_rating
@@ -89,7 +76,7 @@ class ReviewAdminController extends Controller
         )->fetchAll();
         $targets = array_map([TargetModel::class, 'fromArray'], $rows);
 
-        $this->page('moderation', compact('items', 'counts', 'targets', 'pager', 'status', 'filterTarget', 'search', 'distribution', 'contributors'));
+        $this->page('moderation', compact('items', 'counts', 'targets', 'pager', 'status', 'filterTarget', 'search'));
     }
 
     public function moderate(): void
@@ -112,60 +99,12 @@ class ReviewAdminController extends Controller
             $q = $this->db->prepare('UPDATE reviews SET status = :s, moderated_by = :m WHERE id = :id');
             $q->execute(['s' => $action, 'm' => (int) $_SESSION['user_id'], 'id' => $id]);
             $this->db->prepare('DELETE FROM review_reports WHERE review_id = :id')->execute(['id' => $id]);
-            $this->db->prepare('DELETE FROM review_flags WHERE review_id = :id')->execute(['id' => $id]);
-            if ($action === 'rejected') {
-                $this->db->prepare('DELETE FROM review_replies WHERE review_id = :id')->execute(['id' => $id]);
-            }
             Audit::log('review_' . $action, 'review', $id, "Review of {$review['username']} on {$review['name']}");
             flash('success', $action === 'approved' ? 'Avis approuvé et publié.' : 'Avis refusé.');
         } else {
             abort(400, 'Unknown moderation action.');
         }
         redirectTo('moderation', array_filter(['status' => post('return_status'), 'p' => post('return_p')]));
-    }
-
-    public function reply(): void
-    {
-        verifyCsrf();
-        $id = positiveInt($_POST['id'] ?? null);
-        $action = post('action', 'save');
-        $content = post('content');
-        $back = array_filter(['status' => post('return_status'), 'p' => post('return_p')]);
-
-        $q = $this->db->prepare('SELECT r.id, r.status, u.username, t.name FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id WHERE r.id = :id');
-        $q->execute(['id' => $id]);
-        $review = $q->fetch();
-        if (!$review) {
-            $this->notFound('Review');
-        }
-
-        if ($action === 'delete') {
-            $this->db->prepare('DELETE FROM review_replies WHERE review_id = :id')->execute(['id' => $id]);
-            Audit::log('reply_delete', 'review', $id, "Reply to {$review['username']} on {$review['name']}");
-            flash('success', 'Réponse supprimée.');
-            redirectTo('moderation', $back);
-        }
-        if ($action !== 'save') {
-            abort(400, 'Unknown reply action.');
-        }
-        if ($review['status'] !== 'approved') {
-            flash('error', 'On ne peut répondre qu\'à un avis approuvé.');
-            redirectTo('moderation', $back);
-        }
-        $error = Validator::text($content, 'La réponse', ReviewRules::REPLY_MIN, ReviewRules::REPLY_MAX);
-        if ($error !== null) {
-            flash('error', $error);
-            redirectTo('moderation', $back);
-        }
-
-        $q = $this->db->prepare(
-            'INSERT INTO review_replies (review_id, user_id, content) VALUES (:r, :u, :c)
-             ON DUPLICATE KEY UPDATE content = VALUES(content), user_id = VALUES(user_id)'
-        );
-        $q->execute(['r' => $id, 'u' => (int) $_SESSION['user_id'], 'c' => $content]);
-        Audit::log('reply_save', 'review', $id, "Reply to {$review['username']} on {$review['name']}");
-        flash('success', 'Réponse officielle publiée.');
-        redirectTo('moderation', $back);
     }
 
     private function validateTarget(string $name, string $type, int $exceptId): array

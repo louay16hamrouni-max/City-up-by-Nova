@@ -3,4 +3,8 @@
 <title><?= h($title) ?></title>
 <link href="public/style.css" rel="stylesheet"/>
 <link href="public/vendor/fontawesome/css/all.min.css" rel="stylesheet"/>
-<link href="public/forms.css" rel="stylesheet"/><link href="public/theme.css" rel="stylesheet"/><link href="public/reviews-advanced.css" rel="stylesheet"/>
+<link href="public/forms.css" rel="stylesheet"/><link href="public/theme.css" rel="stylesheet"/><link href="public/finance.css" rel="stylesheet"/>
+
+<link href="public/mobility.css" rel="stylesheet"/>
+
+<link href="public/cityhub.css" rel="stylesheet"/><script src="public/js/cityhub.js" defer></script>
