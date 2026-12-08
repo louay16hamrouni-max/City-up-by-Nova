@@ -11,8 +11,18 @@ final class Business {
   $s=$this->db->prepare($sql.' ORDER BY b.name,b.id');$s->execute($args);return $s->fetchAll();
  }
  public function one(int $id): ?array {$s=$this->db->prepare('SELECT b.*,c.name AS category_name FROM businesses b INNER JOIN business_categories c ON b.category_id=c.id WHERE b.id=?');$s->execute([$id]);return $s->fetch()?:null;}
- public function create(array $v): void {$this->db->prepare('INSERT INTO businesses(name,address,description,category_id,status) VALUES (?,?,?,?,?)')->execute($v);}
- public function update(int $id,array $v): void {$v[]=$id;$this->db->prepare('UPDATE businesses SET name=?,address=?,description=?,category_id=?,status=? WHERE id=?')->execute($v);}
+ public function create(array $v,array|false|null $photo=null): int {
+  $this->db->beginTransaction();try {
+   $this->db->prepare('INSERT INTO businesses(name,address,description,category_id,status) VALUES (?,?,?,?,?)')->execute($v);
+   $id=(int)$this->db->lastInsertId();BusinessPhoto::apply($this->db,$id,$photo);$this->db->commit();return $id;
+  }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+ }
+ public function update(int $id,array $v,array|false|null $photo=null): void {
+  $this->db->beginTransaction();try {
+   $v[]=$id;$this->db->prepare('UPDATE businesses SET name=?,address=?,description=?,category_id=?,status=? WHERE id=?')->execute($v);
+   BusinessPhoto::apply($this->db,$id,$photo);$this->db->commit();
+  }catch(Throwable $e){if($this->db->inTransaction())$this->db->rollBack();throw $e;}
+ }
  public function delete(int $id): void {
   $this->db->beginTransaction();
   try {

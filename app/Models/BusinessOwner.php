@@ -51,13 +51,14 @@ final class BusinessOwner
             $this->run('DELETE FROM business_categories WHERE id=? AND owner_id=?',[$id,$user]);
         });
     }
-    public function saveBusiness(int $user, int $id, array $values): void {
-        $this->transaction(function () use ($user,$id,$values) {
+    public function saveBusiness(int $user, int $id, array $values,array|false|null $photo=null): void {
+        $this->transaction(function () use ($user,$id,$values,$photo) {
             if ($id) $this->ownedBusiness($user,$id);
             if (!$this->run('SELECT id FROM business_categories WHERE id=? AND (owner_id IS NULL OR owner_id=?) FOR UPDATE',[$values[3],$user])->fetchColumn()) throw new DomainException('Choose one of your categories or a public category.');
-            if (!$id) { $this->run("INSERT INTO businesses(name,address,description,category_id,owner_id,status) VALUES (?,?,?,?,?,'pending')",[...$values,$user]); return; }
+            if (!$id) { $this->run("INSERT INTO businesses(name,address,description,category_id,owner_id,status) VALUES (?,?,?,?,?,'pending')",[...$values,$user]); BusinessPhoto::apply($this->db,(int)$this->db->lastInsertId(),$photo); return; }
             if ($this->run("SELECT id FROM business_bookings WHERE business_id=? AND slot>? AND status IN ('confirmed','offered','waiting') LIMIT 1",[$id,BusinessAdvanced::now()->format('Y-m-d H:i:s')])->fetchColumn()) throw new DomainException('Cannot edit a business with active future reservations. Contact an administrator.');
             $this->run("UPDATE businesses SET name=?,address=?,description=?,category_id=?,status='pending' WHERE id=? AND owner_id=?",[...$values,$id,$user]);
+            BusinessPhoto::apply($this->db,$id,$photo);
         });
     }
     public function deleteBusiness(int $user, int $id): void {

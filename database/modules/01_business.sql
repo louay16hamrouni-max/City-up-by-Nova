@@ -19,3 +19,10 @@ CREATE TABLE IF NOT EXISTS businesses (
  FOREIGN KEY(category_id) REFERENCES business_categories(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+
+CREATE TABLE IF NOT EXISTS business_photos (
+ business_id INT PRIMARY KEY,
+ mime VARCHAR(32) NOT NULL,
+ photo MEDIUMBLOB NOT NULL,
+ CONSTRAINT fk_business_photo FOREIGN KEY(business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
