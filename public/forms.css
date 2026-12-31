@@ -71,3 +71,5 @@ input.is-invalid,select.is-invalid,textarea.is-invalid{border-color:#c0263f!impo
 .error-card.wide .error-actions{justify-content:flex-start}
 @media(max-width:900px){.stats-4,.stats-5,.live-grid{grid-template-columns:1fr 1fr!important}.detail-grid,.live-tables,.two-cols{grid-template-columns:1fr}.nav-user{display:none}}
 @media(max-width:560px){.stats-4,.stats-5,.live-grid{grid-template-columns:1fr!important}.detail-list{grid-template-columns:1fr}}
+
+.cu-profile-photo{width:32px;height:32px;object-fit:cover;border-radius:50%;display:block;flex-shrink:0}.cu-photo-preview{width:96px;height:96px;display:grid;place-items:center;background:#eaf4ff;color:#3979b9;border-radius:50%;margin:16px 0;font-size:56px;overflow:hidden}.cu-photo-preview .cu-profile-photo{width:96px;height:96px}.admin-avatar .cu-profile-photo{width:39px;height:39px}.cu-photo-remove{margin-top:16px}

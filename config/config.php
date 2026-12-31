@@ -11,6 +11,7 @@ return [
     ],
 
     'session_lifetime' => 1800,
+    'admin_session_lifetime' => 900,
 
     'login_max_attempts'   => 5,
     'login_lockout_minutes' => 15,
@@ -18,6 +19,20 @@ return [
     'per_page' => 10,
 
     'base_url' => getenv('CITYUP_BASE_URL') ?: '',
+
+    'finance' => [
+        'currency'  => 'TND',
+        'topup_min' => 5.0,
+        'vat' => [
+            'subscription' => 19.0,
+            'topup'        => 0.0,
+            'taxi'         => 7.0,
+            'private_car'  => 7.0,
+            'hotel'        => 7.0,
+            'reservation'  => 19.0,
+        ],
+        'company' => ['name' => 'CityUp', 'address' => 'Tunis, Tunisia', 'tax_id' => ''],
+    ],
 
     'dev_reset_link' => getenv('CITYUP_DEV_RESET_LINK') !== '0',
 

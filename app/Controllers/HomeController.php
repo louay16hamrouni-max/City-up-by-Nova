@@ -5,7 +5,43 @@ class HomeController extends Controller
 {
     public function index(): void
     {
-        $this->render('home', ['title' => 'CityUp | Explore Your City', 'currentPage' => 'home']);
+        // Load public events independently from the paginated Events screen. The
+        // homepage must still show published events if the DB server timezone is
+        // different from PHP's timezone or an event's end time is near midnight.
+        $discoverEvents = [];
+        try {
+            $db = Database::getConnexion();
+            $sql = "SELECT e.*,
+                           COALESCE((SELECT COUNT(*) FROM activities a WHERE a.event_id=e.id AND a.status <> 'cancelled'),0) AS activity_count,
+                           COALESCE((SELECT SUM(a.capacity) FROM activities a WHERE a.event_id=e.id AND a.status <> 'cancelled'),0) AS capacity,
+                           (SELECT MIN(a.price) FROM activities a WHERE a.event_id=e.id AND a.status <> 'cancelled') AS min_price,
+                           COALESCE((SELECT SUM(r.seats) FROM activity_reservations r JOIN activities a2 ON a2.id=r.activity_id WHERE a2.event_id=e.id AND r.status IN ('confirmed','checked_in')),0) AS booked
+                    FROM events e
+                    WHERE LOWER(TRIM(e.status)) = 'published'
+                    ORDER BY CASE WHEN e.ends_at >= NOW() THEN 0 ELSE 1 END, e.starts_at ASC
+                    LIMIT 6";
+            $discoverEvents = array_map([EventModel::class, 'fromArray'], $db->query($sql)->fetchAll());
+        } catch (Throwable $e) {
+            error_log('[CityUp] Home events could not be loaded: ' . $e->getMessage());
+        }
+        $topReviews = $homeStats = $homeRoutes = [];
+        try {
+            $db = Database::getConnexion();
+            $topReviews = $db->query("SELECT t.name, t.type, ROUND(AVG(r.rating),1) AS avg_rating, COUNT(*) AS n,
+                       (SELECT r2.comment FROM reviews r2 WHERE r2.target_id=t.id AND r2.status='approved' ORDER BY r2.rating DESC, r2.id DESC LIMIT 1) AS quote
+                FROM review_targets t JOIN reviews r ON r.target_id=t.id AND r.status='approved'
+                GROUP BY t.id, t.name, t.type ORDER BY avg_rating DESC, n DESC LIMIT 3")->fetchAll();
+            $homeStats = [
+                'businesses' => (int) $db->query("SELECT COUNT(*) FROM businesses WHERE status='approved'")->fetchColumn(),
+                'events' => (int) $db->query("SELECT COUNT(*) FROM events WHERE status='published' AND ends_at >= NOW()")->fetchColumn(),
+                'routes' => (int) $db->query('SELECT COUNT(*) FROM transport_routes')->fetchColumn(),
+                'reviews' => (int) $db->query("SELECT COUNT(*) FROM reviews WHERE status='approved'")->fetchColumn(),
+            ];
+            $homeRoutes = $db->query('SELECT origin, destination, duration_min, fare FROM transport_routes ORDER BY id LIMIT 3')->fetchAll();
+        } catch (Throwable $e) {
+            error_log('[CityUp] Home extras could not be loaded: ' . $e->getMessage());
+        }
+        $this->render('home', ['title' => 'CityUp | Explore Your City', 'currentPage' => 'home', 'businessItems' => (new Business())->all(true), 'discoverEvents' => $discoverEvents, 'topReviews' => $topReviews, 'homeStats' => $homeStats, 'homeRoutes' => $homeRoutes]);
     }
 
     public function dashboard(): void
@@ -42,7 +78,9 @@ class HomeController extends Controller
         $q->execute(['id' => $me['id']]);
         $defaultPassword = Installer::usesDefaultPassword((string) $me['email'], (string) $q->fetchColumn());
 
-        $this->render('dashboard', compact('stats', 'recentUsers', 'recentActivity', 'defaultPassword') + [
+        $businessItems = (new Business())->all();
+        $dashboardEvents = $db->query("SELECT title, starts_at, venue, city, status FROM events WHERE ends_at >= NOW() ORDER BY starts_at ASC LIMIT 4")->fetchAll();
+        $this->render('dashboard', compact('businessItems', 'stats', 'recentUsers', 'recentActivity', 'defaultPassword', 'dashboardEvents') + [
             'title' => 'CityUp | Dashboard', 'currentPage' => 'dashboard',
         ], true);
     }

@@ -1,0 +1,12 @@
+Title,Description,Module,Proposed status
+CRUD FO Business,Create read update delete own listings with pending approval,Business,In progress
+CRUD FO Category,Create read update delete own categories with relationship rules,Business,In progress
+CRUD BO and joins,Admin CRUD and moderation demo,Business,In progress
+PHP and JS validation,Test invalid inputs and authorization from two accounts,Business,Todo
+Advanced booking,Test time slots capacity and duplicate prevention,Business,Todo
+Waiting list,Test cancellation offer and notification with two accounts,Business,Todo
+Ticket pricing and PDF,Test adult child pricing discounts and downloadable PDF,Business,Todo
+UI and template,Verify shared layout mobile and dark mode,Business,Todo
+Git branch and commits,Review actual diff commit and push business branch,Business,Todo
+Oral demonstration,Rehearse scenario and explain MVC and SQL,Business,Todo
+AI transparency,Declare actual level and demonstrate critical review,Business,Todo

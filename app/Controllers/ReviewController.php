@@ -169,12 +169,17 @@ class ReviewController extends Controller
             'target_id' => positiveInt($_POST['target_id'] ?? null),
             'rating'    => (int) ($_POST['rating'] ?? 0),
             'comment'   => post('comment'),
+            'identity'  => post('identity') === '' ? 'name' : post('identity'),
         ];
 
         $errors = array_merge(
             Validator::collect(ReviewRules::checkRating($input['rating'])),
             ReviewRules::checkComment($input['comment'])
         );
+        if (!in_array($input['identity'], ['name', 'anonymous'], true)) {
+            $errors[] = 'Choisissez comment publier votre avis : sous votre nom ou en anonyme.';
+        }
+        $anonymous = $input['identity'] === 'anonymous' ? 1 : 0;
 
         $photoFile = $_FILES['photo'] ?? null;
         $newPhoto = ReviewRules::hasUpload($photoFile);
@@ -224,15 +229,15 @@ class ReviewController extends Controller
             $storedPhoto = $newPhoto ? ReviewRules::storePhoto($photoFile) : null;
 
             if ($existing) {
-                $q = $this->db->prepare('UPDATE reviews SET rating = :r, comment = :c, status = :s, moderated_by = NULL WHERE id = :id AND user_id = :u');
-                $q->execute(['r' => $input['rating'], 'c' => $input['comment'], 's' => $status, 'id' => $id, 'u' => $userId]);
+                $q = $this->db->prepare('UPDATE reviews SET rating = :r, comment = :c, is_anonymous = :a, status = :s, moderated_by = NULL WHERE id = :id AND user_id = :u');
+                $q->execute(['r' => $input['rating'], 'c' => $input['comment'], 'a' => $anonymous, 's' => $status, 'id' => $id, 'u' => $userId]);
                 foreach (['review_votes', 'review_replies', 'review_flags'] as $table) {
                     $this->db->prepare('DELETE FROM ' . $table . ' WHERE review_id = :id')->execute(['id' => $id]);
                 }
                 $reviewId = $id;
             } else {
-                $q = $this->db->prepare('INSERT INTO reviews (target_id, user_id, rating, comment, status) VALUES (:t, :u, :r, :c, :s)');
-                $q->execute(['t' => $input['target_id'], 'u' => $userId, 'r' => $input['rating'], 'c' => $input['comment'], 's' => $status]);
+                $q = $this->db->prepare('INSERT INTO reviews (target_id, user_id, rating, comment, is_anonymous, status) VALUES (:t, :u, :r, :c, :a, :s)');
+                $q->execute(['t' => $input['target_id'], 'u' => $userId, 'r' => $input['rating'], 'c' => $input['comment'], 'a' => $anonymous, 's' => $status]);
                 $reviewId = (int) $this->db->lastInsertId();
             }
 

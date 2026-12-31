@@ -27,6 +27,8 @@ class ReviewModel
     private string $replyAuthor = '';
     private string $replyDate = '';
     private string $flagReasons = '';
+    private string $photo = '';
+    private bool $anonymous = false;
 
     public function getId(): int { return $this->id; }
     public function getTargetId(): int { return $this->targetId; }
@@ -36,7 +38,11 @@ class ReviewModel
     public function getStatus(): string { return $this->status; }
     public function getCreatedAt(): string { return $this->createdAt; }
     public function getUpdatedAt(): string { return $this->updatedAt; }
+    /** Real author: only for the author himself and the moderation team. */
     public function getAuthorName(): string { return $this->authorName; }
+    public function isAnonymous(): bool { return $this->anonymous; }
+    /** Name shown to the public: never reveals the author of an anonymous review. */
+    public function getPublicName(): string { return $this->anonymous ? 'Anonyme' : $this->authorName; }
     public function getTargetName(): string { return $this->targetName; }
     public function getTargetType(): string { return $this->targetType; }
     public function getReportCount(): int { return $this->reportCount; }
@@ -48,6 +54,9 @@ class ReviewModel
     public function getReplyAuthor(): string { return $this->replyAuthor; }
     public function getReplyDate(): string { return $this->replyDate; }
     public function getFlagReasons(): string { return $this->flagReasons; }
+    public function getPhoto(): string { return $this->photo; }
+    public function hasPhoto(): bool { return $this->photo !== ''; }
+    public function getPhotoUrl(): string { return $this->photo === '' ? '' : ReviewRules::PHOTO_DIR . '/' . $this->photo; }
     public function getHelpfulScore(): int { return $this->votesUp - $this->votesDown; }
     public function hasReply(): bool { return $this->replyContent !== ''; }
     public function getAuthorScore(): int { return ReviewRules::scoreFrom($this->authorApproved, $this->authorRejected); }
@@ -75,6 +84,8 @@ class ReviewModel
     public function setReplyAuthor(string $v): void { $this->replyAuthor = $v; }
     public function setReplyDate(string $v): void { $this->replyDate = $v; }
     public function setFlagReasons(string $v): void { $this->flagReasons = $v; }
+    public function setPhoto(string $v): void { $this->photo = $v; }
+    public function setAnonymous(bool $v): void { $this->anonymous = $v; }
 
     public function stars(): string
     {
@@ -104,6 +115,8 @@ class ReviewModel
         $r->setReplyAuthor((string) ($row['reply_author'] ?? ''));
         $r->setReplyDate((string) ($row['reply_date'] ?? ''));
         $r->setFlagReasons((string) ($row['flag_reasons'] ?? ''));
+        $r->setPhoto((string) ($row['photo'] ?? ''));
+        $r->setAnonymous(!empty($row['is_anonymous']));
         return $r;
     }
 }

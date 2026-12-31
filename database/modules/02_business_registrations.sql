@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS business_registrations (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT NOT NULL,
+ business_id INT NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(user_id,business_id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(business_id) REFERENCES businesses(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

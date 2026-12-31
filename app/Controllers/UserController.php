@@ -38,7 +38,14 @@ class UserController extends Controller
 
         if (isPost()) {
             verifyCsrf();
-            if (post('form') === 'password') {
+            if (in_array(post('form'), ['photo', 'photo-remove'], true)) {
+                try {
+                    if (post('form') === 'photo-remove') ProfilePhoto::remove((int) $u['id']);
+                    else ProfilePhoto::save((int) $u['id'], $_FILES['photo'] ?? []);
+                    flash('success', 'Profile photo updated.');
+                } catch (RuntimeException $e) { flash('error', $e->getMessage()); }
+                redirectTo('profile');
+            } elseif (post('form') === 'password') {
                 $passwordErrors = $this->changePassword((int) $u['id']);
             } else {
                 $username = post('username');
@@ -64,6 +71,11 @@ class UserController extends Controller
             }
         }
         $this->renderPage('user_profile', compact('u', 'errors', 'passwordErrors'));
+    }
+
+    public function photo(): void
+    {
+        ProfilePhoto::send((int) $this->me()['id']);
     }
 
     private function changePassword(int $userId): array

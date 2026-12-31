@@ -1,0 +1,344 @@
+/* CityUp global dark-mode contrast layer. Loaded last on every page. */
+html.city-dark {
+  color-scheme: dark;
+  --cu-dark-bg: #111b29;
+  --cu-dark-panel: #1b293b;
+  --cu-dark-panel-2: #24384d;
+  --cu-dark-border: #40556d;
+  --cu-dark-text: #edf4fb;
+  --cu-dark-muted: #c2d0df;
+  --cu-dark-link: #8dccff;
+}
+html.city-dark body { background: var(--cu-dark-bg) !important; color: var(--cu-dark-text) !important; }
+html.city-dark :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,summary,small,strong,b,em,span,div,th,td,caption,figcaption) {
+  text-shadow: none;
+}
+html.city-dark :is(.ev-card-panel,.ev-activity,.ev-empty,.ev-res,.ev-tabs a,.ev-filters,.ev-reminder,
+  .ev-ticket,.ev-ticket-side,.ev-ticket-main,.ev-table-wrap,.ev-stat,.ev-summary,
+  .review-panel,.review-card,.review-form,.review-form-card,.review-target,.target-score,.my-review,
+  .review-empty,.review-admin-panel,.review-admin-card,.review-admin-warning,
+  .hub-card,.hub-event,.hub-summary,.hub-panel,.panel,.stat-card,.table-panel,.quick-actions,
+  .cu-module-card,.cu-home-modules,.cu-dash-modules,.cu-next,.cu-user-card,.place-card,
+  .mob-card,.mob-panel,.mob-ticket,.auth-card,.form-card,.form-panel,.content-card,.detail-card) {
+  background-color: var(--cu-dark-panel) !important;
+  color: var(--cu-dark-text) !important;
+  border-color: var(--cu-dark-border) !important;
+}
+html.city-dark :is(.ev-card-panel,.ev-activity,.ev-empty,.ev-res,.ev-reminder,
+  .review-panel,.review-card,.review-form,.review-form-card,.review-target,.target-score,.my-review,
+  .review-empty,.review-admin-panel,.review-admin-card,.hub-card,.hub-event,
+  .panel,.stat-card,.table-panel,.quick-actions,.cu-module-card,.cu-home-modules,
+  .cu-dash-modules,.cu-next,.place-card,.mob-card,.mob-panel,.auth-card,.form-card,.form-panel,
+  .content-card,.detail-card) :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,legend,small,strong,b,span,div,th,td) {
+  color: var(--cu-dark-text) !important;
+  -webkit-text-fill-color: var(--cu-dark-text) !important;
+  opacity: 1 !important;
+}
+html.city-dark :is(.ev-card-panel,.ev-activity,.ev-empty,.ev-res,.ev-reminder,
+  .review-panel,.review-card,.review-form,.review-form-card,.review-target,.target-score,.my-review,
+  .review-empty,.review-admin-panel,.review-admin-card,.hub-card,.hub-event,
+  .panel,.stat-card,.table-panel,.quick-actions,.cu-module-card,.cu-home-modules,
+  .cu-dash-modules,.cu-next,.place-card,.mob-card,.mob-panel,.auth-card,.form-card,.form-panel,
+  .content-card,.detail-card) :is(.muted,.text-muted,.help-text,.hint,.description,.meta,.subtext,time) {
+  color: var(--cu-dark-muted) !important;
+  -webkit-text-fill-color: var(--cu-dark-muted) !important;
+}
+html.city-dark :is(input,select,textarea) {
+  background: #111b29 !important;
+  color: var(--cu-dark-text) !important;
+  -webkit-text-fill-color: var(--cu-dark-text) !important;
+  border-color: #52677e !important;
+  color-scheme: dark;
+}
+html.city-dark :is(input,textarea)::placeholder { color: #aebfd1 !important; opacity: 1 !important; -webkit-text-fill-color: #aebfd1 !important; }
+html.city-dark select option { background: #111b29 !important; color: #edf4fb !important; }
+html.city-dark a:not(.ev-btn):not(.btn):not(.review-primary):not(.review-action):not(.filter) { color: var(--cu-dark-link); }
+html.city-dark :is(.ev-card-panel a,.ev-activity a,.ev-res a,.review-card a,.review-panel a,.hub-card a) { color: var(--cu-dark-link) !important; }
+
+/* Events detail: avoid pale text sitting on white panels in dark mode. */
+html.city-dark .ev-card-panel { background: #1b293b !important; color: #edf4fb !important; border-color: #40556d !important; }
+html.city-dark .ev-card-panel :is(h2,h3,p,b,strong,small,dt,dd,span) { color: #edf4fb !important; -webkit-text-fill-color: #edf4fb !important; opacity: 1 !important; }
+html.city-dark .ev-card-panel .ev-info-row div,
+html.city-dark .ev-card-panel .ev-fineprint,
+html.city-dark .ev-card-panel .ev-empty { background: #24384d !important; border-color: #52677e !important; }
+html.city-dark .ev-card-panel .ev-info-row small,
+html.city-dark .ev-card-panel .ev-dl dt,
+html.city-dark .ev-card-panel .ev-activity-time small,
+html.city-dark .ev-card-panel .ev-activity-time span,
+html.city-dark .ev-card-panel .ev-activity-body p,
+html.city-dark .ev-card-panel .ev-seatline,
+html.city-dark .ev-card-panel .ev-total { color: #c2d0df !important; -webkit-text-fill-color: #c2d0df !important; }
+html.city-dark .ev-card-panel .ev-activity { background: #203247 !important; border-color: #40556d !important; opacity: 1 !important; }
+html.city-dark .ev-card-panel .ev-activity.is-off { opacity: .82 !important; }
+html.city-dark .ev-card-panel .ev-stepper { background: #111b29 !important; border-color: #52677e !important; }
+html.city-dark .ev-card-panel .ev-stepper input { background: #111b29 !important; color: #edf4fb !important; -webkit-text-fill-color: #edf4fb !important; }
+html.city-dark .ev-card-panel .ev-stepper button { background: #24384d !important; color: #8dccff !important; }
+html.city-dark .ev-card-panel .ev-btn-ghost { background: #24384d !important; color: #edf4fb !important; border-color: #52677e !important; }
+html.city-dark .ev-card-panel .ev-fineprint { color: #cbd8e6 !important; }
+html.city-dark .ev-card-panel .ev-empty h3,
+html.city-dark .ev-card-panel .ev-empty p { color: #edf4fb !important; }
+
+/* Preserve intentionally light semantic alerts, but keep their text readable. */
+html.city-dark .ev-alert-error { background: #4a202b !important; color: #ffd8df !important; border-color: #a64b60 !important; }
+html.city-dark .ev-alert-error * { color: #ffd8df !important; -webkit-text-fill-color: #ffd8df !important; }
+html.city-dark .ev-alert-info { background: #1c3b60 !important; color: #d9ebff !important; border-color: #416d9f !important; }
+html.city-dark .ev-alert-info * { color: #d9ebff !important; -webkit-text-fill-color: #d9ebff !important; }
+html.city-dark .ev-alert-error, html.city-dark .ev-alert-info { opacity: 1 !important; }
+
+/* Form validation and notices. */
+html.city-dark :is(.field-error,.auth-error,.form-error,.alert-error,.error-message) {
+  background: #4a202b !important; color: #ffd8df !important; border-color: #a64b60 !important; opacity: 1 !important;
+}
+html.city-dark :is(.field-error,.auth-error,.form-error,.alert-error,.error-message) * {
+  color: #ffd8df !important; -webkit-text-fill-color: #ffd8df !important; opacity: 1 !important;
+}
+html.city-dark :is(.field-success,.alert-success,.success-message) { background: #173e31 !important; color: #c8f7df !important; border-color: #34785d !important; }
+html.city-dark :is(.field-warning,.alert-warning,.warning-message) { background: #493719 !important; color: #ffe7b0 !important; border-color: #96702f !important; }
+
+/* Tables and dashboard labels. */
+html.city-dark table :is(th,td) { color: #e2edf7 !important; border-color: #40556d !important; }
+html.city-dark table thead th { background: #24384d !important; color: #f2f7fc !important; }
+html.city-dark .table-panel tbody tr:nth-child(even) { background: #203247 !important; }
+html.city-dark .dashboard-heading :is(h1,p),
+html.city-dark .category-legend,
+html.city-dark .category-legend *,
+html.city-dark .donut-area :is(strong,span),
+html.city-dark .table-panel :is(h2,h3,td,th) { color: #edf4fb !important; -webkit-text-fill-color: #edf4fb !important; opacity: 1 !important; }
+html.city-dark .donut>div { background: #1b293b !important; color: #edf4fb !important; }
+html.city-dark .donut>div :is(strong,span) { color: #edf4fb !important; -webkit-text-fill-color: #edf4fb !important; }
+
+
+/* Semantic status pills must keep their own foreground colors in dark mode. */
+html.city-dark .status.active,
+html.city-dark .review-status.status-approved,
+html.city-dark .ev-status.ev-ev-published,
+html.city-dark .ev-status.ev-ac-open,
+html.city-dark .ev-status.ev-st-confirmed,
+html.city-dark .fx-status.fx-status-active,
+html.city-dark .fx-status.fx-status-paid,
+html.city-dark .fx-status.fx-status-issued {
+  background:#173e31 !important; color:#c8f7df !important; -webkit-text-fill-color:#c8f7df !important; border:1px solid #34785d !important; opacity:1 !important;
+}
+html.city-dark .status.pending,
+html.city-dark .review-status.status-pending,
+html.city-dark .ev-status.ev-ev-draft,
+html.city-dark .ev-status.ev-ac-closed,
+html.city-dark .ev-status.ev-st-waitlisted,
+html.city-dark .fx-status.fx-status-pending,
+html.city-dark .fx-status.fx-status-scheduled {
+  background:#493719 !important; color:#ffe7b0 !important; -webkit-text-fill-color:#ffe7b0 !important; border:1px solid #96702f !important; opacity:1 !important;
+}
+html.city-dark .status.rejected,
+html.city-dark .status.blocked,
+html.city-dark .review-status.status-rejected,
+html.city-dark .ev-status.ev-ev-cancelled,
+html.city-dark .ev-status.ev-ac-cancelled,
+html.city-dark .ev-status.ev-st-cancelled,
+html.city-dark .ev-status.ev-st-no_show,
+html.city-dark .fx-status.fx-status-failed,
+html.city-dark .fx-status.fx-status-cancelled {
+  background:#4a202b !important; color:#ffd8df !important; -webkit-text-fill-color:#ffd8df !important; border:1px solid #a64b60 !important; opacity:1 !important;
+}
+html.city-dark .ev-status.ev-st-checked_in {background:#1c3b60 !important;color:#d9ebff !important;-webkit-text-fill-color:#d9ebff !important;border:1px solid #416d9f !important;}
+html.city-dark .table-panel tbody td b, html.city-dark .table-panel tbody td {color:#edf4fb !important;-webkit-text-fill-color:#edf4fb !important;opacity:1 !important;}
+html.city-dark .table-panel .status, html.city-dark .review-table .review-status, html.city-dark .review-table .ev-status {font-weight:800 !important;letter-spacing:.1px;}
+
+/* Global contrast hardening: keep text readable even when nested in light badges/cards. */
+html.city-dark .trust-box,
+html.city-dark .review-panel .trust-box,
+html.city-dark .review-panel .identity-card,
+html.city-dark .review-panel .identity-choice,
+html.city-dark .review-panel .star-picker,
+html.city-dark .review-panel .review-empty,
+html.city-dark .review-panel .review-alert,
+html.city-dark .review-panel .review-admin-warning,
+html.city-dark .review-panel .review-status {
+  background-color: #24384d !important;
+  color: #f1f6fc !important;
+  border-color: #52677e !important;
+  opacity: 1 !important;
+}
+html.city-dark .trust-box *,
+html.city-dark .review-panel .identity-card *,
+html.city-dark .review-panel .identity-choice *,
+html.city-dark .review-panel .star-picker *,
+html.city-dark .review-panel .review-empty *,
+html.city-dark .review-panel .review-alert *,
+html.city-dark .review-panel .review-admin-warning * {
+  color: #f1f6fc !important;
+  -webkit-text-fill-color: #f1f6fc !important;
+  opacity: 1 !important;
+}
+html.city-dark .trust-box small,
+html.city-dark .review-panel .identity-card small,
+html.city-dark .review-panel .identity-note,
+html.city-dark .review-panel .rules-note,
+html.city-dark .review-panel .review-empty p {
+  color: #c7d5e4 !important;
+  -webkit-text-fill-color: #c7d5e4 !important;
+}
+
+/* Status labels: explicitly set both color and WebKit text fill so inherited table rules cannot wash them out. */
+html.city-dark .table-panel .status,
+html.city-dark .status,
+html.city-dark .review-status,
+html.city-dark .ev-status,
+html.city-dark .fx-status,
+html.city-dark .mob-badge,
+html.city-dark .role-chip,
+html.city-dark .report-badge,
+html.city-dark .flag-badge,
+html.city-dark .level-chip,
+html.city-dark .trusted-badge,
+html.city-dark .anon-badge {
+  font-weight: 800 !important;
+  opacity: 1 !important;
+  text-shadow: none !important;
+}
+html.city-dark .table-panel .status.active,
+html.city-dark .status.active,
+html.city-dark .review-status.status-approved,
+html.city-dark .ev-status.ev-ev-published,
+html.city-dark .ev-status.ev-ac-open,
+html.city-dark .ev-status.ev-st-confirmed,
+html.city-dark .fx-status.fx-status-active,
+html.city-dark .fx-status.fx-status-paid,
+html.city-dark .fx-status.fx-status-issued,
+html.city-dark .mob-badge.green,
+html.city-dark .bk-confirmed {
+  background: #d9fbe4 !important;
+  color: #075b2b !important;
+  -webkit-text-fill-color: #075b2b !important;
+  border: 1px solid #79d99b !important;
+}
+html.city-dark .status.pending,
+html.city-dark .review-status.status-pending,
+html.city-dark .ev-status.ev-ev-draft,
+html.city-dark .ev-status.ev-ac-closed,
+html.city-dark .ev-status.ev-st-waitlisted,
+html.city-dark .fx-status.fx-status-pending,
+html.city-dark .fx-status.fx-status-scheduled,
+html.city-dark .mob-alert.sev-warning {
+  background: #fff0c2 !important;
+  color: #754400 !important;
+  -webkit-text-fill-color: #754400 !important;
+  border: 1px solid #e7bd55 !important;
+}
+html.city-dark .status.rejected,
+html.city-dark .status.blocked,
+html.city-dark .review-status.status-rejected,
+html.city-dark .ev-status.ev-ev-cancelled,
+html.city-dark .ev-status.ev-ac-cancelled,
+html.city-dark .ev-status.ev-st-cancelled,
+html.city-dark .ev-status.ev-st-no_show,
+html.city-dark .fx-status.fx-status-failed,
+html.city-dark .fx-status.fx-status-cancelled,
+html.city-dark .bk-cancelled,
+html.city-dark .sev-critical {
+  background: #ffe1e6 !important;
+  color: #8e1730 !important;
+  -webkit-text-fill-color: #8e1730 !important;
+  border: 1px solid #e99aaa !important;
+}
+html.city-dark .ev-status.ev-st-checked_in,
+html.city-dark .fx-status.fx-status-refunded,
+html.city-dark .mob-badge.blue {
+  background: #dcecff !important;
+  color: #124a83 !important;
+  -webkit-text-fill-color: #124a83 !important;
+  border: 1px solid #8bb9e8 !important;
+}
+html.city-dark .role-chip.role-admin { background:#4b2334 !important; color:#ffd4df !important; -webkit-text-fill-color:#ffd4df !important; }
+html.city-dark .role-chip.role-user { background:#203e61 !important; color:#d7ebff !important; -webkit-text-fill-color:#d7ebff !important; }
+html.city-dark .role-chip.role-moderator { background:#43345e !important; color:#f0e3ff !important; -webkit-text-fill-color:#f0e3ff !important; }
+html.city-dark .report-badge,
+html.city-dark .flag-badge { background:#fff0c2 !important; color:#754400 !important; -webkit-text-fill-color:#754400 !important; border:1px solid #e7bd55 !important; }
+html.city-dark .level-chip { background:#dcecff !important; color:#124a83 !important; -webkit-text-fill-color:#124a83 !important; }
+html.city-dark .trusted-badge { background:#d9fbe4 !important; color:#075b2b !important; -webkit-text-fill-color:#075b2b !important; }
+html.city-dark .anon-badge { background:#dcecff !important; color:#124a83 !important; -webkit-text-fill-color:#124a83 !important; }
+
+/* Readable labels and helper copy throughout admin/front-office dark mode. */
+html.city-dark :is(.review-panel,.review-admin-panel,.table-panel,.panel,.ev-card-panel,.ev-filters,.mob-panel,.hub-card,.cu-user-card,.cu-dash-modules) :is(label,legend,th,td,dt,dd,p,small,strong,b,span,li) {
+  text-shadow: none !important;
+}
+html.city-dark .review-panel :is(.review-form label,.star-picker legend,.identity-choice legend,.photo-title,.rules-note,.identity-note) {
+  color: #edf4fc !important;
+  -webkit-text-fill-color: #edf4fc !important;
+  opacity: 1 !important;
+}
+html.city-dark .table-panel tbody td,
+html.city-dark .table-panel tbody td * {
+  color: #eaf2fb !important;
+  -webkit-text-fill-color: #eaf2fb !important;
+  opacity: 1 !important;
+}
+html.city-dark .table-panel tbody td .status.active,
+html.city-dark .table-panel tbody td .status.pending,
+html.city-dark .table-panel tbody td .status.rejected {
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* Reviews: keep the rating stars visible in dark mode. The global contrast
+   selector styles every span and was overriding the clipped gradient text. */
+html.city-dark .stars,
+html.city-dark .score-number .stars,
+html.city-dark .review-card .stars,
+html.city-dark .my-review .stars {
+  display: inline-block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-image: linear-gradient(90deg, #ffc933 0%, #ff9f1a calc(var(--v, 0) * 20%), #8796aa calc(var(--v, 0) * 20%), #8796aa 100%) !important;
+  background-color: transparent !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  letter-spacing: 2px !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+html.city-dark .score-number b {
+  color: #edf4fb !important;
+  -webkit-text-fill-color: #edf4fb !important;
+  font-size: 22px !important;
+}
+
+/* Reviews page: force readable dark cards even when the page body uses its
+   own dark background without the global html.city-dark class. */
+.review-panel .trust-box {
+  background: #24384d !important;
+  color: #edf4fb !important;
+  border: 1px solid #52677e !important;
+  opacity: 1 !important;
+}
+.review-panel .trust-box :is(strong, small, i, span, p, b) {
+  color: #edf4fb !important;
+  -webkit-text-fill-color: #edf4fb !important;
+  opacity: 1 !important;
+}
+.review-panel .trust-box small { color: #c7d5e4 !important; -webkit-text-fill-color: #c7d5e4 !important; }
+.review-panel .top-rated {
+  background: #24384d !important;
+  color: #edf4fb !important;
+  border: 1px solid #52677e !important;
+  opacity: 1 !important;
+}
+.review-panel .top-rated :is(strong, li, ol, small, i) {
+  color: #edf4fb !important;
+  -webkit-text-fill-color: #edf4fb !important;
+  opacity: 1 !important;
+}
+.review-panel .top-rated .review-stars {
+  color: #ffc933 !important;
+  -webkit-text-fill-color: #ffc933 !important;
+  font-weight: 800 !important;
+}
+.review-panel .top-rated small { color: #c7d5e4 !important; -webkit-text-fill-color: #c7d5e4 !important; }

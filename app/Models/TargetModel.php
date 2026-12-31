@@ -21,10 +21,16 @@ class TargetModel
     public function getCreatedAt(): string { return $this->createdAt; }
     public function getReviewCount(): int { return $this->reviewCount; }
     public function getAverageRating(): float { return $this->averageRating; }
-
     public function getRecentAverage(): float { return $this->recentAverage; }
     public function getRecentCount(): int { return $this->recentCount; }
-    public function getTrend(): string { return ReviewRules::trendOf($this->averageRating, $this->recentAverage, $this->recentCount); }
+    public function getTrend(): string
+    {
+        if ($this->recentCount < 2) { return 'stable'; }
+        $difference = $this->recentAverage - $this->averageRating;
+        if ($difference >= 0.25) { return 'up'; }
+        if ($difference <= -0.25) { return 'down'; }
+        return 'stable';
+    }
 
     public function setId(int $v): void { $this->id = $v; }
     public function setName(string $v): void { $this->name = $v; }

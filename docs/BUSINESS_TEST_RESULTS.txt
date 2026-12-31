@@ -1,0 +1,17 @@
+PASS: adult 15 DT
+PASS: child 10 DT
+PASS: 2 adults and 1 child: 40 DT
+PASS: 20% promotion: 32 DT
+PASS: 100% promotion
+PASS: active promotion
+PASS: no active promotion
+PASS: QR matrix size
+PASS: new PDF contains pricing and savings
+PASS: legacy PDF does not invent price
+PASS: owned record lookup
+PASS: route access declarations
+12 checks passed. MySQL and browser integration still require local testing.
+PHP lint: 135 files passed before adding the test script.
+JavaScript syntax: validation.js, business-settings-validation.js and business-booking.js passed.
+Sample PDF rendered and inspected; no overlapping text observed.
+MySQL and browser tests not run (no MySQL server/PDO MySQL driver).

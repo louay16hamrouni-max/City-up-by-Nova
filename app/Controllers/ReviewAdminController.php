@@ -46,7 +46,7 @@ class ReviewAdminController extends Controller
         }
         $clause = $where ? ' WHERE ' . implode(' AND ', $where) : '';
         $from = ' FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id'
-            . ' LEFT JOIN review_flags f ON f.review_id = r.id LEFT JOIN review_replies rp ON rp.review_id = r.id LEFT JOIN users ru ON ru.id = rp.user_id';
+            . ' LEFT JOIN review_flags f ON f.review_id = r.id LEFT JOIN review_photos ph ON ph.review_id = r.id LEFT JOIN review_replies rp ON rp.review_id = r.id LEFT JOIN users ru ON ru.id = rp.user_id';
 
         $q = $this->db->prepare('SELECT COUNT(*)' . $from . $clause);
         $q->execute($params);
@@ -59,7 +59,7 @@ class ReviewAdminController extends Controller
                     (SELECT COUNT(*) FROM review_votes v WHERE v.review_id = r.id AND v.value = -1) AS votes_down,
                     (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = \'approved\') AS author_approved,
                     (SELECT COUNT(*) FROM reviews a WHERE a.user_id = r.user_id AND a.status = \'rejected\') AS author_rejected,
-                    f.reasons AS flag_reasons, rp.content AS reply_content, ru.username AS reply_author, rp.updated_at AS reply_date'
+                    f.reasons AS flag_reasons, rp.content AS reply_content, ru.username AS reply_author, rp.updated_at AS reply_date, ph.filename AS photo'
             . $from . $clause . ' ORDER BY (r.status = \'pending\') DESC, (f.review_id IS NOT NULL) DESC, report_count DESC, r.created_at DESC LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $k => $v) {
@@ -97,15 +97,25 @@ class ReviewAdminController extends Controller
         verifyCsrf();
         $id = positiveInt($_POST['id'] ?? null);
         $action = post('action');
-        $q = $this->db->prepare('SELECT r.id, u.username, t.name FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id WHERE r.id = :id');
+        $q = $this->db->prepare('SELECT r.id, u.username, t.name, ph.filename AS photo FROM reviews r JOIN users u ON u.id = r.user_id JOIN review_targets t ON t.id = r.target_id LEFT JOIN review_photos ph ON ph.review_id = r.id WHERE r.id = :id');
         $q->execute(['id' => $id]);
         $review = $q->fetch();
         if (!$review) {
-            $this->notFound('Review');
+            abort(404, 'Avis introuvable.');
         }
 
-        if ($action === 'delete') {
+        if ($action === 'remove_photo') {
+            if (!$review['photo']) {
+                flash('error', 'Cet avis n\'a pas de photo.');
+            } else {
+                $this->db->prepare('DELETE FROM review_photos WHERE review_id = :id')->execute(['id' => $id]);
+                ReviewRules::deletePhotoFile((string) $review['photo']);
+                Audit::log('review_photo_delete', 'review', $id, "Photo of {$review['username']} on {$review['name']}");
+                flash('success', 'Photo retirée, le texte de l\'avis est conservé.');
+            }
+        } elseif ($action === 'delete') {
             $this->db->prepare('DELETE FROM reviews WHERE id = :id')->execute(['id' => $id]);
+            ReviewRules::deletePhotoFile($review['photo'] ? (string) $review['photo'] : null);
             Audit::log('review_delete', 'review', $id, "Review of {$review['username']} on {$review['name']}");
             flash('success', 'Avis supprimé.');
         } elseif (in_array($action, ['approved', 'rejected'], true)) {
@@ -119,7 +129,7 @@ class ReviewAdminController extends Controller
             Audit::log('review_' . $action, 'review', $id, "Review of {$review['username']} on {$review['name']}");
             flash('success', $action === 'approved' ? 'Avis approuvé et publié.' : 'Avis refusé.');
         } else {
-            abort(400, 'Unknown moderation action.');
+            abort(400, 'Action de modération inconnue.');
         }
         redirectTo('moderation', array_filter(['status' => post('return_status'), 'p' => post('return_p')]));
     }
@@ -136,7 +146,7 @@ class ReviewAdminController extends Controller
         $q->execute(['id' => $id]);
         $review = $q->fetch();
         if (!$review) {
-            $this->notFound('Review');
+            abort(404, 'Avis introuvable.');
         }
 
         if ($action === 'delete') {
@@ -146,13 +156,13 @@ class ReviewAdminController extends Controller
             redirectTo('moderation', $back);
         }
         if ($action !== 'save') {
-            abort(400, 'Unknown reply action.');
+            abort(400, 'Action inconnue.');
         }
         if ($review['status'] !== 'approved') {
             flash('error', 'On ne peut répondre qu\'à un avis approuvé.');
             redirectTo('moderation', $back);
         }
-        $error = Validator::text($content, 'La réponse', ReviewRules::REPLY_MIN, ReviewRules::REPLY_MAX);
+        $error = ReviewRules::checkText($content, 'La réponse', ReviewRules::REPLY_MIN, ReviewRules::REPLY_MAX);
         if ($error !== null) {
             flash('error', $error);
             redirectTo('moderation', $back);
@@ -171,14 +181,14 @@ class ReviewAdminController extends Controller
     private function validateTarget(string $name, string $type, int $exceptId): array
     {
         $errors = Validator::collect(
-            Validator::text($name, 'Name', 2, 90),
-            Validator::inList($type, array_keys(TargetModel::TYPES), 'type')
+            ReviewRules::checkText($name, 'Le nom', 2, 90),
+            in_array($type, array_keys(TargetModel::TYPES), true) ? null : 'Type de destination invalide.'
         );
         if (!$errors) {
             $q = $this->db->prepare('SELECT id FROM review_targets WHERE name = :n AND type = :t AND id <> :id');
             $q->execute(['n' => $name, 't' => $type, 'id' => $exceptId]);
             if ($q->fetch()) {
-                $errors[] = 'This destination already exists.';
+                $errors[] = 'Cette destination existe déjà.';
             }
         }
         return $errors;
@@ -208,7 +218,7 @@ class ReviewAdminController extends Controller
         $q->execute(['id' => $id]);
         $row = $q->fetch();
         if (!$row) {
-            $this->notFound('Destination');
+            abort(404, 'Destination introuvable.');
         }
         $errors = [];
         if (isPost()) {
@@ -236,9 +246,15 @@ class ReviewAdminController extends Controller
         $q->execute(['id' => $id]);
         $name = $q->fetchColumn();
         if ($name === false) {
-            $this->notFound('Destination');
+            abort(404, 'Destination introuvable.');
         }
+        $q = $this->db->prepare('SELECT ph.filename FROM review_photos ph JOIN reviews r ON r.id = ph.review_id WHERE r.target_id = :id');
+        $q->execute(['id' => $id]);
+        $photos = $q->fetchAll(PDO::FETCH_COLUMN);
         $this->db->prepare('DELETE FROM review_targets WHERE id = :id')->execute(['id' => $id]);
+        foreach ($photos as $photo) {
+            ReviewRules::deletePhotoFile((string) $photo);
+        }
         Audit::log('target_delete', 'target', $id, (string) $name);
         flash('success', 'Destination « ' . $name . ' » et ses avis supprimés.');
         redirectTo('moderation');

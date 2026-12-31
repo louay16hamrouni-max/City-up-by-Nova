@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS review_photos (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ review_id INT NOT NULL,
+ filename VARCHAR(80) NOT NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_photo_review (review_id),
+ CONSTRAINT fk_photo_review FOREIGN KEY (review_id) REFERENCES reviews(id) ON DELETE CASCADE
+) ENGINE=InnoDB

@@ -103,3 +103,33 @@ Chaque membre de l'équipe peut ajouter ses propres tables dans `database/module
 
 ## 8. Remarque
 Les éléments liés à Git / GitHub / Project Board ne sont pas inclus dans cette version.
+
+
+## Business module
+The installer creates tables from database/modules/01_business.sql and 02_business_registrations.sql automatically. Start Apache and MySQL. Admin: index.php?page=business-admin. Create a category, then a business with approved status. Public: index.php?page=businesses. Existing local Gmail configuration is not included; restore your local configuration from your original copy if needed. Cinema is not included in this integration.
+
+## Business avancé
+Voir [installation et scénarios de test](docs/BUSINESS_ADVANCED.md).
+
+## Integrated modules (27 December 2026)
+
+This package keeps the main CityUp project as its base (including its payment and shopping-mall video features) and integrates:
+
+- **Events & Activities:** event and activity management, reservations, saved events, tickets, calendar export, and administration.
+- **Advanced Reviews:** anonymous reviews, review photos, helpful votes, official replies, moderation flags, and review reputation/ranking support.
+
+The application installer runs the SQL files in `database/modules/` and upgrades the `reviews.is_anonymous` column automatically. Make sure the database user configured in `config/database.php` has permission to create and alter tables.
+
+The new public pages are available at `index.php?page=events` and `index.php?page=reviews`; the Events & Activities and Reviews & Moderation tools are available from the back office for authorized roles.
+
+### Important database note — Events & Activities
+The Events module stores its bookings in `activity_reservations`. The legacy `reservations` table belongs to the existing seances/booking feature and must not be reused or renamed. For an existing `cityup` database, import `database/repair_event_reservations.sql` once in phpMyAdmin (select `cityup` first). This creates the new table without deleting or modifying existing records. New installations use the corrected `database/modules/events.sql` automatically.
+
+
+## Event venue location fields
+
+Import `database/migrations/20261227_add_event_location.sql` once into the existing `cityup` database. Then edit each event and enter its full street address. Latitude and longitude are optional, but enter both to show an embedded map and exact directions on the event details page. Existing events are backfilled with their current venue and city text.
+
+
+## Design System & améliorations
+Voir `docs/DESIGN_SYSTEM_ET_AMELIORATIONS.md` : loader, recherche Ctrl+K, nouvelle page d'accueil, toasts, dark mode harmonisé, responsive et accessibilité.
